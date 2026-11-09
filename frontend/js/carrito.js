@@ -1,6 +1,7 @@
 // Gestión del carrito temporal. Cada usuario tiene su propia clave en localStorage.
 const REFERENCIA_CARRITO_VALIDA = /^[A-Za-z0-9._-]{1,64}$/;
 const CANTIDAD_MAXIMA = 99;
+let usuarioContadorCarrito = null;
 
 // Solo admite direcciones web normales para las imágenes guardadas.
 function normalizarUrlImagenCarrito(url) {
@@ -54,6 +55,9 @@ function guardarCarrito(usuarioId, carrito) {
 
 // Suma las cantidades y las muestra en la cabecera.
 function actualizarContadorCarrito(usuarioId) {
+    // Se recuerda el usuario para poder actualizar el contador al volver atrás.
+    usuarioContadorCarrito = usuarioId;
+
     const cantidad = obtenerCarrito(usuarioId).reduce(function (total, item) {
         return total + item.quantity;
     }, 0);
@@ -360,3 +364,12 @@ async function iniciarCarrito() {
 if (document.getElementById("lista-carrito")) {
     iniciarCarrito();
 }
+
+// pageshow también se ejecuta cuando el navegador recupera una página desde
+// el historial. En ese caso los scripts no se cargan de nuevo, pero el carrito
+// puede haber cambiado mientras el usuario estaba en la ficha del producto.
+window.addEventListener("pageshow", function () {
+    if (usuarioContadorCarrito !== null) {
+        actualizarContadorCarrito(usuarioContadorCarrito);
+    }
+});
