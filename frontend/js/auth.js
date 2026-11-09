@@ -90,16 +90,17 @@ async function cerrarSesion() {
     }
 }
 
-// Solo muestra el catálogo después de comprobar la sesión.
+// Solo muestra las páginas privadas después de comprobar la sesión.
+// Devuelve el usuario para que otras funciones puedan usar su id y su nombre.
 async function comprobarAccesoCatalogo() {
     try {
         const { user } = await peticionAuth("me");
         document.getElementById("nombre-usuario").textContent = user.name;
         document.body.hidden = false;
-        return true;
+        return user;
     } catch (error) {
         window.location.replace("index.html");
-        return false;
+        return null;
     }
 }
 

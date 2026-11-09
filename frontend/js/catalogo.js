@@ -3,7 +3,9 @@ const selectorFamilia = document.getElementById("selector-familia");
 const selectorSubfamilia = document.getElementById("selector-subfamilia");
 
 let familias = [];
+let subfamilias = [];
 
+// Esta función normaliza la respuesta para poder recorrerla siempre con un bucle.
 function convertirFamiliasEnArray(datos) {
     if (Array.isArray(datos)) {
         return datos;
@@ -16,6 +18,7 @@ function convertirFamiliasEnArray(datos) {
     return [];
 }
 
+// Crea las opciones del selector de familias con los datos guardados en el array.
 function mostrarFamilias() {
     selectorFamilia.innerHTML = '<option value="">Selecciona una familia</option>';
 
@@ -29,6 +32,8 @@ function mostrarFamilias() {
     selectorFamilia.disabled = false;
 }
 
+// Busca la familia elegida y rellena el segundo selector con sus subfamilias.
+// Se ejecuta cada vez que el usuario cambia el selector de familia.
 function actualizarSubfamilias() {
     const idFamilia = selectorFamilia.value;
     const familiaSeleccionada = familias.find(function (familia) {
@@ -62,6 +67,8 @@ function actualizarSubfamilias() {
     selectorSubfamilia.disabled = familiaSeleccionada.subfamilias.length === 0;
 }
 
+// Pide al backend los productos de la subfamilia seleccionada.
+// Después reutiliza las funciones de api.js para dibujar sus tarjetas.
 async function cargarProductos() {
     const idSubfamilia = selectorSubfamilia.value;
 
@@ -82,12 +89,16 @@ async function cargarProductos() {
     }
 }
 
+// Guarda temporalmente el producto pulsado y abre su página de detalle.
+// La referencia viaja en la URL, por ejemplo: producto.html?id=TC005312.
 function abrirDetalleProducto(producto) {
     // Se conserva la imagen del listado como alternativa si el detalle no trae galería.
     sessionStorage.setItem("productoSeleccionado", JSON.stringify(producto));
     window.location.href = `producto.html?id=${encodeURIComponent(producto.refProducto)}`;
 }
 
+// Convierte las tarjetas creadas en api.js en enlaces accesibles.
+// Cada tarjeta se relaciona con el producto que ocupa su misma posición en el array.
 function activarEnlacesProductos(productos) {
     const tarjetas = document.querySelectorAll(".tarjeta-producto");
 
@@ -111,12 +122,16 @@ function activarEnlacesProductos(productos) {
     });
 }
 
+// Punto de entrada del catálogo:
+// 1. comprueba la sesión; 2. carga las familias; 3. restaura la selección anterior.
 async function iniciarCatalogo() {
-    const tieneAcceso = await comprobarAccesoCatalogo();
+    const usuario = await comprobarAccesoCatalogo();
 
-    if (!tieneAcceso) {
+    if (!usuario) {
         return;
     }
+
+    actualizarContadorCarrito(usuario.id);
 
     try {
         const datos = await obtenerFamilias();
@@ -137,6 +152,8 @@ async function iniciarCatalogo() {
     }
 }
 
+// Recupera de sessionStorage la familia y subfamilia usadas anteriormente.
+// Así, al volver desde la ficha de un producto, reaparece el mismo listado.
 function restaurarSeleccionCatalogo() {
     const familiaGuardada = sessionStorage.getItem("familiaCatalogo");
     const subfamiliaGuardada = sessionStorage.getItem("subfamiliaCatalogo");
@@ -162,15 +179,18 @@ function restaurarSeleccionCatalogo() {
     }
 }
 
+// Al cambiar de familia se guarda su referencia y se eliminan las subfamilias antiguas.
 selectorFamilia.addEventListener("change", function () {
     sessionStorage.setItem("familiaCatalogo", selectorFamilia.value);
     sessionStorage.removeItem("subfamiliaCatalogo");
     actualizarSubfamilias();
 });
 
+// Al cambiar de subfamilia se guarda la selección y se cargan sus productos.
 selectorSubfamilia.addEventListener("change", function () {
     sessionStorage.setItem("subfamiliaCatalogo", selectorSubfamilia.value);
     cargarProductos();
 });
 
+// Inicia todo el flujo cuando el navegador termina de cargar este archivo.
 iniciarCatalogo();

@@ -7,9 +7,16 @@ const selectorTalla = document.getElementById("selector-talla");
 const selectorColor = document.getElementById("selector-color");
 const estadoVariante = document.getElementById("estado-variante");
 const datosArticulo = document.getElementById("datos-articulo");
+const botonAgregarCarrito = document.getElementById("boton-agregar-carrito");
+const mensajeCarrito = document.getElementById("mensaje-carrito");
 
 let articulos = [];
+let usuarioProducto = null;
+let productoActual = null;
+let articuloSeleccionado = null;
 
+// Realiza una petición GET al backend incluyendo la cookie de sesión.
+// Si la sesión ha caducado, devuelve al usuario a la página de login.
 async function pedirDatos(ruta) {
     const respuesta = await fetch(`${API_URL}${ruta}`, {
         credentials: "include",
@@ -27,6 +34,16 @@ async function pedirDatos(ruta) {
     return await respuesta.json();
 }
 
+// Borra la variante anterior para impedir que se añada al carrito después
+// de que el usuario cambie la talla o el color.
+function reiniciarArticuloSeleccionado() {
+    articuloSeleccionado = null;
+    botonAgregarCarrito.disabled = true;
+    mensajeCarrito.textContent = "";
+}
+
+// Convierte el objeto de imágenes de ES-TELA en un array fácil de recorrer.
+// Solo conserva entradas que tengan una imagen mediana o una miniatura.
 function obtenerImagenes(datos) {
     if (!datos || typeof datos !== "object") {
         return [];
@@ -43,6 +60,8 @@ function obtenerImagenes(datos) {
     return imagenes;
 }
 
+// Cambia la fotografía grande de la galería.
+// Si no existe URL, muestra el mensaje de imagen no disponible.
 function mostrarImagenPrincipal(url, descripcion) {
     const imagen = document.getElementById("imagen-principal");
     const sinImagen = document.getElementById("sin-imagen");
@@ -59,6 +78,8 @@ function mostrarImagenPrincipal(url, descripcion) {
     imagen.alt = descripcion;
 }
 
+// Reúne las imágenes disponibles y construye los botones de miniaturas.
+// Si el detalle no trae imágenes, utiliza como alternativa la del catálogo.
 function mostrarGaleria(producto) {
     const contenedor = document.getElementById("miniaturas-producto");
     let imagenes = obtenerImagenes(producto.imagenes);
@@ -111,6 +132,8 @@ function mostrarGaleria(producto) {
     }
 }
 
+// Añade una pareja término/valor al listado de información del producto.
+// No crea la fila cuando ES-TELA no ha enviado un valor.
 function agregarDatoProducto(lista, titulo, valor) {
     if (!valor) {
         return;
@@ -123,6 +146,8 @@ function agregarDatoProducto(lista, titulo, valor) {
     lista.append(termino, descripcion);
 }
 
+// Copia el HTML de la descripción utilizando solamente etiquetas permitidas.
+// De esta forma se muestran tablas y párrafos sin insertar HTML peligroso.
 function copiarContenidoSeguro(nodo, destino) {
     const etiquetasPermitidas = [
         "P", "BR", "STRONG", "EM", "UL", "OL", "LI",
@@ -154,6 +179,7 @@ function copiarContenidoSeguro(nodo, destino) {
     destino.appendChild(elemento);
 }
 
+// Convierte la descripción HTML recibida de ES-TELA en elementos DOM seguros.
 function mostrarDescripcionProducto(descripcion) {
     const contenedor = document.getElementById("descripcion-producto");
     contenedor.replaceChildren();
@@ -169,6 +195,8 @@ function mostrarDescripcionProducto(descripcion) {
     }
 }
 
+// Coloca en la página los datos generales: nombre, referencia, categoría,
+// descripción, composición, acabado e imágenes.
 function mostrarInformacionProducto(producto) {
     document.title = `${producto.descripcion || "Producto"} - TEXORA`;
     document.getElementById("nombre-producto").textContent =
@@ -190,6 +218,8 @@ function mostrarInformacionProducto(producto) {
     mostrarGaleria(producto);
 }
 
+// Consulta los artículos hijos indicados por el producto.
+// Cada artículo representa una combinación real de talla y color.
 async function cargarArticulos(producto) {
     if (!producto.refArticulosHijos || typeof producto.refArticulosHijos !== "object") {
         return [];
@@ -219,6 +249,8 @@ async function cargarArticulos(producto) {
     return resultado;
 }
 
+// Crea una lista sin valores repetidos a partir de un campo de los artículos.
+// Se usa tanto para obtener las tallas como para obtener los colores.
 function obtenerOpcionesUnicas(lista, campoId, campoNombre) {
     const opciones = [];
 
@@ -236,6 +268,7 @@ function obtenerOpcionesUnicas(lista, campoId, campoNombre) {
     return opciones;
 }
 
+// Vacía y vuelve a rellenar un elemento <select> con las opciones recibidas.
 function rellenarSelector(selector, opciones, mensaje) {
     selector.innerHTML = "";
 
@@ -254,6 +287,8 @@ function rellenarSelector(selector, opciones, mensaje) {
     selector.disabled = opciones.length === 0;
 }
 
+// Prepara los selectores usando únicamente las variantes que existen realmente.
+// También contempla productos que solo tienen talla, solo color o ninguna opción.
 function prepararVariantes() {
     const tallas = obtenerOpcionesUnicas(articulos, "refTalla", "descTalla");
     const colores = obtenerOpcionesUnicas(articulos, "refColor", "descColor");
@@ -275,8 +310,11 @@ function prepararVariantes() {
     }
 }
 
+// Al elegir una talla, filtra los artículos y muestra solamente sus colores válidos.
+// Si esa talla no necesita color, consulta directamente su único artículo.
 function actualizarColores() {
     const talla = selectorTalla.value;
+    reiniciarArticuloSeleccionado();
     datosArticulo.hidden = true;
 
     if (!talla) {
@@ -299,6 +337,7 @@ function actualizarColores() {
     estadoVariante.textContent = "Selecciona un color para consultar la variante";
 }
 
+// Busca en memoria el artículo que coincide con la talla y el color elegidos.
 function buscarArticuloSeleccionado() {
     return articulos.find(function (articulo) {
         const coincideTalla = !selectorTalla.value || articulo.refTalla === selectorTalla.value;
@@ -307,6 +346,7 @@ function buscarArticuloSeleccionado() {
     });
 }
 
+// Consulta de nuevo el artículo seleccionado y muestra su precio y disponibilidad.
 async function consultarVariante(referencia) {
     if (!ID_VALIDO.test(String(referencia))) {
         estadoVariante.textContent = "La variante seleccionada no es válida";
@@ -314,12 +354,18 @@ async function consultarVariante(referencia) {
     }
 
     datosArticulo.hidden = true;
+    reiniciarArticuloSeleccionado();
     estadoVariante.textContent = "Consultando disponibilidad...";
 
     try {
         const articulo = await pedirDatos(
             `/articulos/${encodeURIComponent(referencia)}`
         );
+
+        if (articulo.refProductoPadre !== productoActual.refProducto) {
+            throw new Error("El artículo no pertenece al producto mostrado");
+        }
+
         const precio = Number(articulo.pvp);
         const disponible = Number(articulo.disponible) > 0;
 
@@ -340,13 +386,18 @@ async function consultarVariante(referencia) {
 
         datosArticulo.hidden = false;
         estadoVariante.textContent = "";
+        articuloSeleccionado = articulo;
+        botonAgregarCarrito.disabled = !disponible || !Number.isFinite(precio);
     } catch (error) {
         console.error("No se ha podido consultar la variante", error);
         estadoVariante.textContent = "No se ha podido consultar esta variante";
     }
 }
 
+// Gestiona el cambio del selector de color y lanza la consulta de la variante completa.
 function seleccionarColor() {
+    reiniciarArticuloSeleccionado();
+
     if (!selectorColor.value) {
         datosArticulo.hidden = true;
         estadoVariante.textContent = "Selecciona un color para consultar la variante";
@@ -360,6 +411,24 @@ function seleccionarColor() {
     }
 }
 
+// Añade al carrito la combinación concreta que se ha consultado previamente.
+function agregarVarianteAlCarrito() {
+    if (!usuarioProducto || !productoActual || !articuloSeleccionado) {
+        mensajeCarrito.textContent = "Selecciona primero una variante disponible";
+        return;
+    }
+
+    const resultado = agregarAlCarrito(
+        usuarioProducto.id,
+        productoActual,
+        articuloSeleccionado
+    );
+
+    mensajeCarrito.textContent = resultado.mensaje;
+}
+
+// Regresa al listado anterior conservando su estado cuando existe historial.
+// Si la ficha se abrió directamente, vuelve a catalogo.html.
 function volverAlCatalogo() {
     if (document.referrer.includes("catalogo.html")) {
         window.history.back();
@@ -368,12 +437,18 @@ function volverAlCatalogo() {
     }
 }
 
+// Punto de entrada de la ficha:
+// 1. comprueba la sesión; 2. valida la referencia de la URL;
+// 3. carga el producto y sus artículos; 4. muestra la ficha y los selectores.
 async function iniciarDetalle() {
-    const tieneAcceso = await comprobarAccesoCatalogo();
+    const usuario = await comprobarAccesoCatalogo();
 
-    if (!tieneAcceso) {
+    if (!usuario) {
         return;
     }
+
+    usuarioProducto = usuario;
+    actualizarContadorCarrito(usuario.id);
 
     const parametros = new URLSearchParams(window.location.search);
     const referencia = parametros.get("id");
@@ -392,6 +467,7 @@ async function iniciarDetalle() {
             throw new Error("El producto recibido no coincide con la referencia");
         }
 
+        productoActual = producto;
         mostrarInformacionProducto(producto);
         articulos = await cargarArticulos(producto);
         prepararVariantes();
@@ -403,8 +479,11 @@ async function iniciarDetalle() {
     }
 }
 
+// Eventos que conectan las acciones del usuario con las funciones anteriores.
 selectorTalla.addEventListener("change", actualizarColores);
 selectorColor.addEventListener("change", seleccionarColor);
+botonAgregarCarrito.addEventListener("click", agregarVarianteAlCarrito);
 document.getElementById("boton-volver").addEventListener("click", volverAlCatalogo);
 
+// Comienza el flujo de la página de producto.
 iniciarDetalle();

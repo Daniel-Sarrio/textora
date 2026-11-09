@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TEXORA - Carrito</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body hidden>
+
+    <header class="cabecera">
+        <div class="cabecera-contenido">
+            <a class="logo" href="catalogo.html">TEXORA</a>
+
+            <div class="acciones">
+                <span class="saludo">Bienvenido, <strong id="nombre-usuario"></strong></span>
+                <a class="enlace-carrito enlace-carrito-activo" href="carrito.html" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20 8H7"></path>
+                        <circle cx="10" cy="20" r="1"></circle>
+                        <circle cx="18" cy="20" r="1"></circle>
+                    </svg>
+                    Carrito
+                    <span class="contador-carrito" data-contador-carrito>0</span>
+                </a>
+                <button type="button" id="boton-logout" class="boton boton-borde">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenido contenido-carrito">
+        <div class="cabecera-carrito">
+            <div>
+                <p class="categoria-producto">Tu selección</p>
+                <h1>Carrito</h1>
+            </div>
+            <a class="volver-catalogo" href="catalogo.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+                Seguir comprando
+            </a>
+        </div>
+
+        <p id="estado-carrito" class="estado-productos" role="status">
+            Comprobando artículos...
+        </p>
+
+        <div id="contenido-carrito" class="contenido-carrito-grid" hidden>
+            <section id="lista-carrito" class="lista-carrito" aria-label="Artículos del carrito"></section>
+
+            <aside class="resumen-carrito">
+                <h2>Resumen</h2>
+                <div class="fila-resumen">
+                    <span>Total</span>
+                    <strong id="total-carrito">0,00 €</strong>
+                </div>
+                <p>Los precios y la disponibilidad se comprueban con ES-TELA al abrir el carrito.</p>
+                <button type="button" id="boton-vaciar-carrito" class="boton boton-borde boton-ancho">
+                    Vaciar carrito
+                </button>
+            </aside>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/carrito.js"></script>
+
+</body>
+</html>
