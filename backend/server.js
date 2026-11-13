@@ -1,6 +1,7 @@
 const express = require("express");
 const productsRouter = require("./src/routes/products.routes");
 const authRouter = require("./src/routes/auth.routes");
+const ordersRouter = require("./src/routes/orders.routes");
 const {
   createDatabasePool,
   checkDatabaseConnection,
@@ -103,6 +104,7 @@ function createApp(env = process.env) {
   app.use(express.json({ limit: "10kb" }));
   // Límite más estricto en autenticación para frenar intentos de fuerza bruta.
   app.use("/api/auth", createRateLimitMiddleware(Math.min(maxRequests, 20)), authRouter);
+  app.use("/api", ordersRouter);
   app.use("/api", productsRouter);
 
   app.use((req, res) => {

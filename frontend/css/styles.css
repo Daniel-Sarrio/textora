@@ -80,7 +80,8 @@ body {
     color: var(--acento-oscuro);
 }
 
-.enlace-carrito {
+.enlace-carrito,
+.enlace-pedidos {
     align-items: center;
     border-radius: 8px;
     color: var(--acento-oscuro);
@@ -93,16 +94,19 @@ body {
 }
 
 .enlace-carrito:hover,
+.enlace-pedidos:hover,
 .enlace-carrito-activo {
     background: var(--acento-claro);
 }
 
-.enlace-carrito:focus-visible {
+.enlace-carrito:focus-visible,
+.enlace-pedidos:focus-visible {
     outline: 3px solid rgb(63 102 87 / 28%);
     outline-offset: 2px;
 }
 
-.enlace-carrito svg {
+.enlace-carrito svg,
+.enlace-pedidos svg {
     fill: none;
     height: 1.25rem;
     stroke: currentColor;
@@ -865,6 +869,99 @@ input:focus {
     color: var(--gris);
     font-size: 0.82rem;
     margin: 1rem 0;
+}
+
+/* Mis pedidos */
+.lista-pedidos {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.tarjeta-pedido {
+    background: var(--blanco);
+    border: 1px solid var(--gris-claro);
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgb(24 33 29 / 6%);
+    padding: 1.25rem;
+}
+
+.cabecera-pedido {
+    align-items: start;
+    border-bottom: 1px solid var(--gris-claro);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding-bottom: 0.9rem;
+}
+
+.cabecera-pedido h2 {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.fecha-pedido {
+    color: var(--gris);
+    font-size: 0.9rem;
+    margin: 0.2rem 0 0;
+}
+
+.estado-pedido {
+    background: var(--gris-fondo);
+    border-radius: 999px;
+    color: var(--gris-oscuro);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    white-space: nowrap;
+}
+
+.estado-pedido.estado-completed {
+    background: #d5eadf;
+    color: #245940;
+}
+
+.estado-pedido.estado-cancelled {
+    background: #f1dcdc;
+    color: var(--error);
+}
+
+.tabla-pedido {
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-top: 0.5rem;
+    width: 100%;
+}
+
+.tabla-pedido th,
+.tabla-pedido td {
+    border-bottom: 1px solid var(--gris-claro);
+    padding: 0.65rem 0.5rem;
+    text-align: right;
+}
+
+.tabla-pedido th:first-child,
+.tabla-pedido td:first-child {
+    padding-left: 0;
+    text-align: left;
+}
+
+.tabla-pedido th {
+    color: var(--gris);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.variante-pedido {
+    color: var(--gris);
+    display: block;
+    font-size: 0.85rem;
+}
+
+.total-pedido {
+    font-size: 1.05rem;
+    margin: 1rem 0 0;
+    text-align: right;
 }
 
 @keyframes aparecer-tarjeta {

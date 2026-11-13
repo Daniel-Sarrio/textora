@@ -47,6 +47,7 @@ Para comprobar que el backend está activo, abre `http://localhost:3000/health`,
 - `GET /api/productos/:id`
 - `GET /api/articulos/:id`
 - `GET /api/stocks`
+- `GET /api/pedidos` (pedidos del usuario autenticado)
 
 Los endpoints no aceptan parámetros de consulta. Para ejecutar las pruebas básicas sin realizar llamadas reales a ES-TELA:
 

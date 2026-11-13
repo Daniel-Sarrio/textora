@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TEXORA - Mis pedidos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body hidden>
+
+    <header class="cabecera">
+        <div class="cabecera-contenido">
+            <a class="logo" href="catalogo.html">TEXORA</a>
+
+            <div class="acciones">
+                <span class="saludo">Bienvenido, <strong id="nombre-usuario"></strong></span>
+                <a class="enlace-pedidos enlace-carrito-activo" href="pedidos.html" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 8l-9-5-9 5 9 5 9-5z"></path>
+                        <path d="M3 8v8l9 5 9-5V8"></path>
+                        <path d="M12 13v8"></path>
+                    </svg>
+                    Mis pedidos
+                </a>
+                <a class="enlace-carrito" href="carrito.html" aria-label="Ver carrito">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20 8H7"></path>
+                        <circle cx="10" cy="20" r="1"></circle>
+                        <circle cx="18" cy="20" r="1"></circle>
+                    </svg>
+                    Carrito
+                    <span class="contador-carrito" data-contador-carrito>0</span>
+                </a>
+                <button type="button" id="boton-logout" class="boton boton-borde">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenido contenido-carrito">
+        <div class="cabecera-carrito">
+            <div>
+                <p class="categoria-producto">Tu cuenta</p>
+                <h1>Mis pedidos</h1>
+            </div>
+            <a class="volver-catalogo" href="catalogo.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+                Volver al catálogo
+            </a>
+        </div>
+
+        <p id="estado-pedidos" class="estado-productos" role="status">
+            Cargando pedidos...
+        </p>
+
+        <section id="lista-pedidos" class="lista-pedidos" aria-label="Pedidos realizados"></section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/carrito.js"></script>
+    <script src="js/pedidos.js"></script>
+
+</body>
+</html>
