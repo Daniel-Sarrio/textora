@@ -80,6 +80,7 @@ function mostrarImagenPrincipal(url, descripcion) {
 
 // Reúne las imágenes disponibles y construye los botones de miniaturas.
 // Si el detalle no trae imágenes, utiliza como alternativa la del catálogo.
+// Devuelve la URL de la primera imagen para usarla en «Últimos productos vistos».
 function mostrarGaleria(producto) {
     const contenedor = document.getElementById("miniaturas-producto");
     let imagenes = obtenerImagenes(producto.imagenes);
@@ -130,6 +131,8 @@ function mostrarGaleria(producto) {
         });
         contenedor.appendChild(boton);
     }
+
+    return primeraImagen ? primeraImagen.url_min || primeraImagen.url_med : "";
 }
 
 // Añade una pareja término/valor al listado de información del producto.
@@ -196,7 +199,7 @@ function mostrarDescripcionProducto(descripcion) {
 }
 
 // Coloca en la página los datos generales: nombre, referencia, categoría,
-// descripción, composición, acabado e imágenes.
+// descripción, composición, acabado e imágenes. Devuelve la imagen principal.
 function mostrarInformacionProducto(producto) {
     document.title = `${producto.descripcion || "Producto"} - TEXORA`;
     document.getElementById("nombre-producto").textContent =
@@ -215,7 +218,7 @@ function mostrarInformacionProducto(producto) {
     agregarDatoProducto(lista, "Composición", producto.descComposicion);
     agregarDatoProducto(lista, "Acabado", producto.descAcabado);
 
-    mostrarGaleria(producto);
+    return mostrarGaleria(producto);
 }
 
 // Consulta los artículos hijos indicados por el producto.
@@ -468,7 +471,8 @@ async function iniciarDetalle() {
         }
 
         productoActual = producto;
-        mostrarInformacionProducto(producto);
+        const imagenPrincipal = mostrarInformacionProducto(producto);
+        guardarProductoVisto(usuario.id, producto, imagenPrincipal);
         articulos = await cargarArticulos(producto);
         prepararVariantes();
         estadoDetalle.hidden = true;

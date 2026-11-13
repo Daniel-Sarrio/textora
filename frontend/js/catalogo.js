@@ -4,6 +4,7 @@ const selectorSubfamilia = document.getElementById("selector-subfamilia");
 
 let familias = [];
 let subfamilias = [];
+let usuarioCatalogo = null;
 
 // Esta función normaliza la respuesta para poder recorrerla siempre con un bucle.
 function convertirFamiliasEnArray(datos) {
@@ -131,7 +132,9 @@ async function iniciarCatalogo() {
         return;
     }
 
+    usuarioCatalogo = usuario;
     actualizarContadorCarrito(usuario.id);
+    mostrarVistos(usuario.id);
 
     try {
         const datos = await obtenerFamilias();
@@ -190,6 +193,14 @@ selectorFamilia.addEventListener("change", function () {
 selectorSubfamilia.addEventListener("change", function () {
     sessionStorage.setItem("subfamiliaCatalogo", selectorSubfamilia.value);
     cargarProductos();
+});
+
+// Al volver atrás desde una ficha, el navegador puede recuperar la página del
+// historial sin ejecutar de nuevo los scripts, así que se refrescan los vistos.
+window.addEventListener("pageshow", function () {
+    if (usuarioCatalogo) {
+        mostrarVistos(usuarioCatalogo.id);
+    }
 });
 
 // Inicia todo el flujo cuando el navegador termina de cargar este archivo.
