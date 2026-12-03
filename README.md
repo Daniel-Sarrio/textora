@@ -125,7 +125,7 @@ Todas las rutas, excepto `/health`, el registro y el login, requieren sesión.
 - Git
 - Docker con Docker Compose (en Windows, Docker Desktop **abierto**)
 - Puertos 3000 y 5500 libres
-- Credenciales de la API de ES-TELA (no están en el repositorio)
+- Credenciales de la API de ES-TELA para ver el catálogo (no están en el repositorio)
 
 No hace falta instalar Node.js ni PostgreSQL.
 
@@ -147,12 +147,12 @@ cp .env.example .env
 notepad .env          # en Linux: nano .env
 ```
 
-La plantilla tiene los valores **vacíos**. Hay que rellenar los tres y guardar:
+La plantilla trae valores de ejemplo: con ellos la aplicación arranca y permite registrarse. **Para ver el catálogo** hay que sustituir los dos valores de ES-TELA por credenciales reales y guardar:
 
 ```env
 ES_TELA_CLIENT=tu_cliente_de_es_tela
 ES_TELA_API_KEY=tu_clave_de_es_tela
-DB_PASSWORD=elige_una_contraseña
+DB_PASSWORD=texora_local
 ```
 
 ### Paso 3. Descargar las imágenes
@@ -185,7 +185,7 @@ docker compose down -v    # borra también los datos
 
 | Problema | Solución |
 |---|---|
-| `Falta ... en .env` | El `.env` no existe o tiene valores vacíos (paso 2) |
+| `Falta ... en .env` | El `.env` no existe o tiene algún valor vacío (paso 2) |
 | `port is already allocated` | Cierra el programa u otro contenedor que use el puerto 3000 o 5500 |
 | No conecta con Docker | Abre Docker Desktop y espera a que arranque |
 | El catálogo no carga | Revisa las credenciales de ES-TELA, ejecuta `docker compose up -d` y vuelve a iniciar sesión |
