@@ -1,0 +1,40 @@
+name: Prueba del README
+on:
+  push:
+    branches: [prueba-readme]
+permissions:
+  contents: read
+jobs:
+  como-el-profe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Pasos del README (manera A), sin iniciar sesión en ghcr
+        run: |
+          cp .env.example .env
+          docker compose pull
+          docker compose up -d --no-build --wait
+          docker compose ps
+      - name: Web, registro, sesión y pedidos
+        run: |
+          B=http://localhost:3000
+          O="Origin: http://localhost:5500"
+          J="Content-Type: application/json"
+          U='{"name":"Prueba","email":"prueba@example.com","password":"Prueba12345!"}'
+          L='{"email":"prueba@example.com","password":"Prueba12345!"}'
+          curl -sf --retry 10 --retry-all-errors --retry-delay 2 $B/health; echo
+          for p in index registro catalogo producto carrito pedidos; do curl -sf -o /dev/null http://localhost:5500/$p.html; echo "$p OK"; done
+          curl -sf -H "$O" -H "$J" -d "$U" $B/api/auth/register; echo
+          curl -sf -c c.txt -H "$O" -H "$J" -d "$L" $B/api/auth/login; echo
+          curl -sf -b c.txt -H "$O" $B/api/pedidos; echo
+          echo "Catálogo con claves de ejemplo: HTTP $(curl -s -o /dev/null -w '%{http_code}' -b c.txt -H "$O" $B/api/familias)"
+      - name: Persistencia tras down y up
+        run: |
+          docker compose down
+          docker compose up -d --no-build --wait
+          curl -sf --retry 10 --retry-all-errors --retry-delay 2 -H "Origin: http://localhost:5500" -H "Content-Type: application/json" -d '{"email":"prueba@example.com","password":"Prueba12345!"}' http://localhost:3000/api/auth/login; echo
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs
