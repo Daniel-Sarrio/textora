@@ -118,6 +118,24 @@ Todas las rutas, excepto `/health`, el registro y el login, requieren sesión.
 
 ---
 
+## Ejecución con Docker
+
+Solo se necesita Docker con Docker Compose.
+
+```bash
+git clone https://github.com/Daniel-Sarrio/textora.git
+cd textora
+cp .env.example .env   # completa las credenciales de ES-TELA y una contraseña para la base de datos
+docker compose pull    # descarga las imágenes de ghcr.io
+docker compose up -d
+```
+
+Abre http://localhost:5500 y crea una cuenta. Los puertos 3000 y 5500 deben estar libres.
+
+Para parar: `docker compose down` (con `-v` también se borran los datos).
+
+---
+
 ## Instalación y ejecución
 
 **Requisitos:** Node.js 20.6 o superior, PostgreSQL y credenciales de la API de ES-TELA.

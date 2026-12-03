@@ -1,0 +1,54 @@
+name: Docker
+
+on:
+  push:
+    branches: [main, docker]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      ES_TELA_CLIENT: prueba
+      ES_TELA_API_KEY: prueba
+      DB_PASSWORD: prueba_ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir las imágenes
+        run: docker compose build
+
+      - name: Probar la aplicación completa
+        run: |
+          docker compose up -d --wait
+          sleep 5
+          curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://localhost:3000/health
+          curl --fail -o /dev/null http://localhost:5500/
+          curl --fail -H "Origin: http://localhost:5500" -H "Content-Type: application/json" \
+            -d '{"name":"Prueba","email":"prueba@example.com","password":"Prueba12345!"}' \
+            http://localhost:3000/api/auth/register
+
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs
+
+      - name: Publicar en ghcr.io
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker compose push
+
+  comprobar-descarga-publica:
+    needs: publicar
+    runs-on: ubuntu-latest
+    env:
+      ES_TELA_CLIENT: prueba
+      ES_TELA_API_KEY: prueba
+      DB_PASSWORD: prueba_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar sin iniciar sesión
+        run: docker compose pull

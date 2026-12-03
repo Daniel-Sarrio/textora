@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*
+test
+database
+*.md
+*.log
+Dockerfile
+.dockerignore
