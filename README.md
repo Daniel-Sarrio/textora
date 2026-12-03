@@ -138,22 +138,38 @@ cd textora
 
 ### Paso 2. Crear el archivo `.env`
 
-Si te han entregado un `.env` ya relleno, cópialo en la carpeta `textora` y pasa al paso 3.
+Elige **una** de las dos maneras.
 
-Si no, crea uno a partir de la plantilla y ábrelo:
+#### Manera A: rápida, sin catálogo
+
+No hay que editar nada:
 
 ```bash
 cp .env.example .env
-notepad .env          # en Linux: nano .env
 ```
 
-La plantilla trae valores de ejemplo: con ellos la aplicación arranca y permite registrarse. **Para ver el catálogo** hay que sustituir los dos valores de ES-TELA por credenciales reales y guardar:
+La aplicación arranca y permite registrarse, iniciar y cerrar sesión y ver "Mis pedidos". **El catálogo no muestra productos**, porque la plantilla no tiene credenciales reales de ES-TELA.
+
+#### Manera B: completa, con catálogo
+
+Si te han entregado un `.env` ya relleno, cópialo en la carpeta `textora`. No hay que hacer nada más.
+
+Si tienes tus propias credenciales, crea el archivo y ábrelo con un editor:
+
+```bash
+cp .env.example .env
+notepad .env          # Bloc de notas de Windows; en Linux: nano .env
+```
+
+Sustituye los dos valores de ES-TELA y guarda:
 
 ```env
 ES_TELA_CLIENT=tu_cliente_de_es_tela
 ES_TELA_API_KEY=tu_clave_de_es_tela
 DB_PASSWORD=texora_local
 ```
+
+Si la aplicación ya estaba arrancada, ejecuta `docker compose up -d` y vuelve a iniciar sesión.
 
 ### Paso 3. Descargar las imágenes
 
