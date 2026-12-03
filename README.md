@@ -120,19 +120,78 @@ Todas las rutas, excepto `/health`, el registro y el login, requieren sesión.
 
 ## Ejecución con Docker
 
-Solo se necesita Docker con Docker Compose.
+### Requisitos
+
+- Git
+- Docker con Docker Compose (en Windows, Docker Desktop **abierto**)
+- Puertos 3000 y 5500 libres
+- Credenciales de la API de ES-TELA (no están en el repositorio)
+
+No hace falta instalar Node.js ni PostgreSQL.
+
+### Paso 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/Daniel-Sarrio/textora.git
 cd textora
-cp .env.example .env   # completa las credenciales de ES-TELA y una contraseña para la base de datos
-docker compose pull    # descarga las imágenes de ghcr.io
-docker compose up -d
 ```
 
-Abre http://localhost:5500 y crea una cuenta. Los puertos 3000 y 5500 deben estar libres.
+### Paso 2. Crear el archivo `.env`
 
-Para parar: `docker compose down` (con `-v` también se borran los datos).
+Si te han entregado un `.env` ya relleno, cópialo en la carpeta `textora` y pasa al paso 3.
+
+Si no, crea uno a partir de la plantilla y ábrelo:
+
+```bash
+cp .env.example .env
+notepad .env          # en Linux: nano .env
+```
+
+La plantilla tiene los valores **vacíos**. Hay que rellenar los tres y guardar:
+
+```env
+ES_TELA_CLIENT=tu_cliente_de_es_tela
+ES_TELA_API_KEY=tu_clave_de_es_tela
+DB_PASSWORD=elige_una_contraseña
+```
+
+### Paso 3. Descargar las imágenes
+
+```bash
+docker compose pull
+```
+
+### Paso 4. Arrancar la aplicación
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Deben aparecer los servicios `db`, `backend` y `frontend` en marcha, con `db` en estado `healthy`.
+
+### Paso 5. Usar la aplicación
+
+Abre http://localhost:5500/registro.html y crea una cuenta. La base de datos empieza sin usuarios.
+
+### Parar la aplicación
+
+```bash
+docker compose down       # conserva los datos
+docker compose down -v    # borra también los datos
+```
+
+### Problemas frecuentes
+
+| Problema | Solución |
+|---|---|
+| `Falta ... en .env` | El `.env` no existe o tiene valores vacíos (paso 2) |
+| `port is already allocated` | Cierra el programa u otro contenedor que use el puerto 3000 o 5500 |
+| No conecta con Docker | Abre Docker Desktop y espera a que arranque |
+| El catálogo no carga | Revisa las credenciales de ES-TELA, ejecuta `docker compose up -d` y vuelve a iniciar sesión |
+| La base de datos rechaza la contraseña tras cambiarla | `docker compose down -v` y `docker compose up -d` (borra los datos) |
+
+Para ver los errores: `docker compose logs`.
 
 ---
 
