@@ -65,7 +65,7 @@ function createRateLimitMiddleware(maxRequests) {
 
     if (current.count > maxRequests) {
       res.set("Retry-After", String(Math.ceil((current.resetAt - now) / 1000)));
-      return res.status(429).json({ error: "Demasiadas peticiones" });
+      return res.status(429).json({ error: "Limite de peticiones excedido" });
     }
 
     next();
