@@ -15,6 +15,44 @@ Proyecto académico del **2.º curso de Desarrollo de Aplicaciones Web (DAW)**, 
 
 ---
 
+## Capturas de pantalla
+
+Capturas reales de la aplicación en funcionamiento, con datos del catálogo de ES-TELA.
+
+### Acceso
+
+| Inicio de sesión | Registro |
+|:---:|:---:|
+| ![Pantalla de inicio de sesión](docs/screenshots/01-login.png) | ![Pantalla de registro](docs/screenshots/02-registro.png) |
+
+### Catálogo y ficha de producto
+
+**Catálogo** con selección de familia y subfamilia:
+
+![Catálogo de productos](docs/screenshots/03-catalogo.png)
+
+**Ficha de producto** con galería, tabla de medidas, composición y acabado:
+
+![Ficha de producto](docs/screenshots/04-producto.png)
+
+**Selección de variante:** al elegir talla y color se consulta el precio y la disponibilidad reales en ES-TELA.
+
+![Selector de talla y color con precio y stock](docs/screenshots/05-variantes.png)
+
+### Carrito y pedidos
+
+| Carrito | Mis pedidos (sin pedidos aún) |
+|:---:|:---:|
+| ![Carrito con resumen](docs/screenshots/06-carrito.png) | ![Historial de pedidos vacío](docs/screenshots/07-pedidos.png) |
+
+### Diseño responsive (móvil, 390 px)
+
+<p align="center">
+  <img src="docs/screenshots/08-movil.png" alt="Catálogo en móvil con productos vistos recientemente" width="320">
+</p>
+
+---
+
 ## Funcionalidades
 
 | Área | Qué hace |
@@ -88,6 +126,8 @@ texora/
 │   │   └── services/            # ES-TELA, contraseñas y sesiones
 │   ├── test/                    # Tests con node:test
 │   └── server.js                # Configuración de Express
+├── docs/screenshots/            # Capturas usadas en este README
+├── compose.yml                  # Orquestación con Docker (db, backend y frontend)
 └── frontend/
     ├── index.html · registro.html
     ├── catalogo.html · producto.html
@@ -143,6 +183,22 @@ Todas las rutas, excepto `/health`, el registro y el login, requieren sesión.
 5. Sirve la carpeta `frontend/` con Live Server de VS Code (puerto 5500). El proyecto ya incluye la configuración en `.vscode/settings.json`.
 
 Para más detalles de configuración, consulta [backend/README.md](backend/README.md).
+
+### Con Docker
+
+Alternativa que levanta PostgreSQL, el backend y el frontend con un solo comando. Requiere Docker Desktop en marcha.
+
+1. Copia `.env.example` (en la raíz) como `.env` y rellena `ES_TELA_CLIENT`, `ES_TELA_API_KEY` y `DB_PASSWORD`.
+
+2. Construye y arranca los tres servicios:
+
+   ```bash
+   docker compose up --build
+   ```
+
+3. Abre [http://localhost:5500](http://localhost:5500). El backend queda en el puerto 3000 y la base de datos solo es accesible desde la red interna de Compose.
+
+Los datos de PostgreSQL se conservan en el volumen `datos-postgres`. Para borrarlos: `docker compose down -v`.
 
 ---
 
